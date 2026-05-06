@@ -1,0 +1,1512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NourishBox — Healthy Food Delivery</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sunshine: #ffc926;
+    --cream: #f3e8cc;
+    --crisp-carrot: #f96015;
+    --tomato-burst: #d52518;
+    --forest-green: #18542a;
+    --kiwi: #9abc05;
+    --white: #fff;
+    --dark: #1a1a1a;
+    --font-display: 'Playfair Display', serif;
+    --font-body: 'DM Sans', sans-serif;
+    --font-mono: 'Space Mono', monospace;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior: smooth; }
+  body { font-family: var(--font-body); background: var(--cream); color: var(--dark); overflow-x: hidden; }
+
+  /* ===== PAGE SYSTEM ===== */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ===== NAV ===== */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    background: var(--forest-green);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 40px; height: 70px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+  }
+  .nav-logo {
+    font-family: var(--font-display); font-size: 28px; color: var(--sunshine);
+    letter-spacing: -1px; cursor: pointer; font-weight: 900;
+  }
+  .nav-logo span { color: var(--crisp-carrot); }
+  .nav-links { display: flex; gap: 8px; align-items: center; }
+  .nav-links a {
+    color: var(--cream); text-decoration: none; font-size: 14px; font-weight: 500;
+    padding: 8px 16px; border-radius: 50px; transition: all 0.2s; cursor: pointer;
+  }
+  .nav-links a:hover, .nav-links a.active { background: var(--sunshine); color: var(--forest-green); }
+  .nav-cart {
+    background: var(--crisp-carrot); color: white; border: none; padding: 10px 22px;
+    border-radius: 50px; font-family: var(--font-body); font-weight: 600; font-size: 14px;
+    cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.2s;
+  }
+  .nav-cart:hover { background: var(--tomato-burst); transform: scale(1.05); }
+  .cart-badge {
+    background: var(--sunshine); color: var(--dark); width: 20px; height: 20px;
+    border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+  }
+
+  /* ===== HERO ===== */
+  .hero {
+    margin-top: 70px; min-height: calc(100vh - 70px);
+    background: var(--forest-green);
+    display: grid; grid-template-columns: 1fr 1fr; align-items: center;
+    padding: 60px 80px; gap: 60px; position: relative; overflow: hidden;
+  }
+  .hero::before {
+    content: ''; position: absolute; top: -100px; right: -100px;
+    width: 600px; height: 600px; background: var(--sunshine);
+    border-radius: 50%; opacity: 0.07;
+  }
+  .hero-tag {
+    display: inline-block; background: var(--sunshine); color: var(--dark);
+    font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+    padding: 6px 16px; border-radius: 50px; margin-bottom: 24px; letter-spacing: 1px;
+  }
+  .hero-title {
+    font-family: var(--font-display); font-size: 72px; line-height: 1.05;
+    color: var(--cream); font-weight: 900; margin-bottom: 24px;
+  }
+  .hero-title span { color: var(--sunshine); }
+  .hero-sub { color: rgba(243,232,204,0.75); font-size: 18px; line-height: 1.7; margin-bottom: 40px; max-width: 460px; }
+  .hero-btns { display: flex; gap: 16px; flex-wrap: wrap; }
+  .btn-primary {
+    background: var(--crisp-carrot); color: white; border: none; padding: 16px 36px;
+    border-radius: 50px; font-family: var(--font-body); font-weight: 700; font-size: 16px;
+    cursor: pointer; transition: all 0.2s;
+  }
+  .btn-primary:hover { background: var(--tomato-burst); transform: translateY(-2px); }
+  .btn-outline {
+    background: transparent; color: var(--cream); border: 2px solid rgba(243,232,204,0.4);
+    padding: 16px 36px; border-radius: 50px; font-family: var(--font-body); font-weight: 600;
+    font-size: 16px; cursor: pointer; transition: all 0.2s;
+  }
+  .btn-outline:hover { border-color: var(--cream); background: rgba(243,232,204,0.1); }
+  .hero-stats { display: flex; gap: 40px; margin-top: 48px; }
+  .stat { }
+  .stat-num { font-family: var(--font-display); font-size: 36px; color: var(--sunshine); font-weight: 900; }
+  .stat-label { color: rgba(243,232,204,0.6); font-size: 13px; margin-top: 2px; }
+  .hero-image-block { position: relative; }
+  .hero-main-img {
+    width: 100%; border-radius: 24px; overflow: hidden; position: relative;
+    box-shadow: 0 30px 80px rgba(0,0,0,0.4);
+  }
+  .hero-main-img img { width: 100%; height: 480px; object-fit: cover; display: block; }
+  .hero-float-card {
+    position: absolute; bottom: -24px; left: -24px;
+    background: white; border-radius: 20px; padding: 20px 24px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2); min-width: 200px;
+  }
+  .float-card-title { font-family: var(--font-display); font-size: 15px; font-weight: 700; color: var(--dark); margin-bottom: 10px; }
+  .macros-mini { display: flex; gap: 12px; }
+  .macro-dot { text-align: center; }
+  .macro-dot-circle {
+    width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center;
+    justify-content: center; font-weight: 700; font-size: 12px; margin: 0 auto 4px;
+  }
+  .macro-dot-label { font-size: 10px; color: #888; }
+  .hero-float-card2 {
+    position: absolute; top: -20px; right: -20px;
+    background: var(--sunshine); border-radius: 16px; padding: 16px 20px;
+    box-shadow: 0 16px 40px rgba(0,0,0,0.2);
+  }
+  .float2-title { font-weight: 700; font-size: 13px; color: var(--dark); }
+  .float2-stars { color: var(--tomato-burst); font-size: 16px; margin-top: 4px; }
+
+  /* ===== SECTIONS ===== */
+  section { padding: 80px 80px; }
+  .section-tag {
+    font-family: var(--font-mono); font-size: 12px; font-weight: 700; color: var(--crisp-carrot);
+    letter-spacing: 2px; text-transform: uppercase; margin-bottom: 12px; display: block;
+  }
+  .section-title {
+    font-family: var(--font-display); font-size: 48px; font-weight: 900;
+    color: var(--dark); line-height: 1.1; margin-bottom: 16px;
+  }
+  .section-sub { color: #666; font-size: 17px; line-height: 1.6; max-width: 560px; }
+
+  /* ===== FOOD GRID ===== */
+  .food-section { background: var(--cream); }
+  .food-filters { display: flex; gap: 10px; flex-wrap: wrap; margin: 32px 0; }
+  .filter-btn {
+    padding: 10px 22px; border-radius: 50px; border: 2px solid #ddd;
+    background: white; font-family: var(--font-body); font-weight: 600; font-size: 14px;
+    cursor: pointer; transition: all 0.2s; color: #555;
+  }
+  .filter-btn:hover, .filter-btn.active {
+    background: var(--forest-green); color: white; border-color: var(--forest-green);
+  }
+  .food-grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px;
+  }
+  .food-card {
+    background: white; border-radius: 20px; overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07); transition: all 0.3s; cursor: pointer;
+  }
+  .food-card:hover { transform: translateY(-6px); box-shadow: 0 20px 50px rgba(0,0,0,0.12); }
+  .food-card-img { position: relative; height: 200px; overflow: hidden; }
+  .food-card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; }
+  .food-card:hover .food-card-img img { transform: scale(1.06); }
+  .food-card-badge {
+    position: absolute; top: 12px; left: 12px;
+    background: var(--forest-green); color: white; font-size: 11px; font-weight: 700;
+    padding: 4px 10px; border-radius: 50px; letter-spacing: 0.5px;
+  }
+  .food-card-cal {
+    position: absolute; top: 12px; right: 12px;
+    background: rgba(255,255,255,0.95); color: var(--dark); font-size: 12px; font-weight: 700;
+    padding: 4px 10px; border-radius: 50px; font-family: var(--font-mono);
+  }
+  .food-card-body { padding: 18px; }
+  .food-card-name { font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+  .food-card-desc { font-size: 13px; color: #888; line-height: 1.5; margin-bottom: 12px; }
+  .food-card-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+  .food-tag {
+    font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 50px;
+    background: var(--cream); color: var(--forest-green);
+  }
+  .food-card-footer { display: flex; align-items: center; justify-content: space-between; }
+  .food-price { font-family: var(--font-display); font-size: 22px; font-weight: 900; color: var(--forest-green); }
+  .food-price span { font-size: 14px; font-weight: 400; color: #aaa; font-family: var(--font-body); }
+  .add-btn {
+    background: var(--forest-green); color: white; border: none; padding: 10px 18px;
+    border-radius: 50px; font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.2s;
+  }
+  .add-btn:hover { background: var(--kiwi); }
+  .food-macros-mini { display: flex; gap: 10px; margin-bottom: 12px; }
+  .macro-pill {
+    font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px;
+  }
+
+  /* ===== FOOD DETAIL MODAL ===== */
+  .modal-overlay {
+    display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0,0,0,0.6); z-index: 2000; overflow-y: auto; padding: 40px 20px;
+  }
+  .modal-overlay.open { display: flex; align-items: flex-start; justify-content: center; }
+  .modal {
+    background: white; border-radius: 28px; max-width: 900px; width: 100%;
+    overflow: hidden; position: relative; margin: auto;
+  }
+  .modal-close {
+    position: absolute; top: 20px; right: 20px; width: 40px; height: 40px;
+    background: rgba(0,0,0,0.1); border: none; border-radius: 50%; font-size: 20px;
+    cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10;
+    transition: background 0.2s;
+  }
+  .modal-close:hover { background: rgba(0,0,0,0.2); }
+  .modal-hero { position: relative; height: 320px; overflow: hidden; }
+  .modal-hero img { width: 100%; height: 100%; object-fit: cover; }
+  .modal-hero-overlay {
+    position: absolute; bottom: 0; left: 0; right: 0; padding: 30px 40px;
+    background: linear-gradient(transparent, rgba(0,0,0,0.7));
+  }
+  .modal-title { font-family: var(--font-display); font-size: 36px; font-weight: 900; color: white; }
+  .modal-body { padding: 36px 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+  .modal-left { }
+  .modal-right { }
+  .modal-section-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 14px; color: var(--dark); }
+  .modal-desc { color: #555; line-height: 1.7; font-size: 15px; margin-bottom: 20px; }
+  .taste-profile { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+  .taste-tag {
+    padding: 6px 14px; border-radius: 50px; font-size: 13px; font-weight: 600;
+    border: 2px solid var(--forest-green); color: var(--forest-green);
+  }
+  .ingredients-list { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 20px; }
+  .ingredient-chip {
+    background: var(--cream); padding: 5px 12px; border-radius: 8px; font-size: 13px; color: #444;
+  }
+  .occasion-list { display: flex; flex-wrap: wrap; gap: 8px; }
+  .occasion-chip {
+    background: var(--sunshine); padding: 5px 12px; border-radius: 8px; font-size: 13px;
+    font-weight: 600; color: var(--dark);
+  }
+  .nutrition-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+  .nutrition-item {
+    background: var(--cream); border-radius: 12px; padding: 14px; text-align: center;
+  }
+  .nutrition-val { font-family: var(--font-mono); font-size: 18px; font-weight: 700; color: var(--forest-green); }
+  .nutrition-name { font-size: 11px; color: #888; margin-top: 3px; }
+  .reviews-list { display: flex; flex-direction: column; gap: 14px; }
+  .review-card { background: var(--cream); border-radius: 14px; padding: 16px; }
+  .review-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .reviewer-name { font-weight: 700; font-size: 14px; }
+  .review-stars { color: var(--crisp-carrot); font-size: 14px; }
+  .review-text { font-size: 13px; color: #555; line-height: 1.5; }
+  .modal-footer {
+    padding: 24px 40px; background: var(--cream);
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  }
+  .modal-price { font-family: var(--font-display); font-size: 32px; font-weight: 900; color: var(--forest-green); }
+  .modal-add-btn {
+    background: var(--crisp-carrot); color: white; border: none; padding: 16px 40px;
+    border-radius: 50px; font-weight: 700; font-size: 16px; cursor: pointer; transition: all 0.2s;
+  }
+  .modal-add-btn:hover { background: var(--tomato-burst); transform: scale(1.03); }
+
+  /* ===== NUTRITION PAGE ===== */
+  .nutrition-page { background: var(--cream); padding-top: 70px; }
+  .nutrition-hero {
+    background: var(--forest-green); padding: 80px; color: var(--cream);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+  }
+  .nutrition-form-section { background: white; border-radius: 28px; padding: 40px; }
+  .form-title { font-family: var(--font-display); font-size: 28px; font-weight: 900; margin-bottom: 6px; color: var(--dark); }
+  .form-sub { font-size: 14px; color: #888; margin-bottom: 28px; }
+  .form-group { margin-bottom: 20px; }
+  .form-label { font-size: 13px; font-weight: 600; color: #444; display: block; margin-bottom: 8px; }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .form-input, .form-select {
+    width: 100%; padding: 12px 16px; border: 2px solid #eee; border-radius: 12px;
+    font-family: var(--font-body); font-size: 15px; transition: border-color 0.2s; background: white;
+    outline: none;
+  }
+  .form-input:focus, .form-select:focus { border-color: var(--forest-green); }
+  .calc-btn {
+    width: 100%; padding: 14px; background: var(--forest-green); color: white; border: none;
+    border-radius: 14px; font-weight: 700; font-size: 16px; cursor: pointer; transition: background 0.2s;
+    margin-top: 8px;
+  }
+  .calc-btn:hover { background: var(--kiwi); }
+  .nutrition-results { margin-top: 24px; display: none; }
+  .nutrition-results.visible { display: block; }
+  .results-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 16px; }
+  .results-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  .result-item {
+    background: var(--cream); border-radius: 12px; padding: 16px; text-align: center;
+  }
+  .result-val { font-family: var(--font-mono); font-size: 22px; font-weight: 700; color: var(--crisp-carrot); }
+  .result-name { font-size: 12px; color: #666; margin-top: 4px; }
+  .nutrient-info-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px;
+    padding: 80px; background: var(--cream);
+  }
+  .nutrient-card {
+    background: white; border-radius: 20px; padding: 28px; transition: transform 0.2s;
+  }
+  .nutrient-card:hover { transform: translateY(-4px); }
+  .nutrient-icon { font-size: 36px; margin-bottom: 14px; }
+  .nutrient-name { font-family: var(--font-display); font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+  .nutrient-desc { font-size: 14px; color: #666; line-height: 1.6; margin-bottom: 14px; }
+  .nutrient-rda { font-family: var(--font-mono); font-size: 13px; color: var(--forest-green); font-weight: 700; }
+  .nutrient-sources { font-size: 12px; color: #aaa; margin-top: 6px; }
+
+  /* ===== ABOUT US PAGE ===== */
+  .about-page { background: var(--cream); padding-top: 70px; }
+  .about-hero {
+    background: var(--tomato-burst); padding: 100px 80px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: center;
+  }
+  .about-story { color: white; }
+  .about-hero-img { border-radius: 24px; overflow: hidden; }
+  .about-hero-img img { width: 100%; height: 480px; object-fit: cover; }
+  .team-section { padding: 80px; background: var(--cream); }
+  .team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; margin-top: 40px; }
+  .team-card {
+    background: white; border-radius: 20px; overflow: hidden;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07); transition: transform 0.3s;
+  }
+  .team-card:hover { transform: translateY(-6px); }
+  .team-img { height: 220px; overflow: hidden; }
+  .team-img img { width: 100%; height: 100%; object-fit: cover; }
+  .team-info { padding: 20px; }
+  .team-name { font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .team-role { font-size: 13px; color: var(--crisp-carrot); font-weight: 600; margin-bottom: 8px; }
+  .team-bio { font-size: 13px; color: #777; line-height: 1.5; }
+  .kitchen-section {
+    padding: 80px; background: var(--forest-green);
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+  }
+  .kitchen-text { color: var(--cream); }
+  .kitchen-images { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .kitchen-images img { border-radius: 16px; width: 100%; height: 200px; object-fit: cover; }
+  .values-section { padding: 80px; background: var(--cream); }
+  .values-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 40px; }
+  .value-card {
+    background: white; border-radius: 20px; padding: 32px;
+    border-top: 5px solid var(--sunshine);
+  }
+  .value-icon { font-size: 36px; margin-bottom: 16px; }
+  .value-title { font-family: var(--font-display); font-size: 22px; font-weight: 700; margin-bottom: 10px; }
+  .value-text { font-size: 14px; color: #666; line-height: 1.6; }
+
+  /* ===== CART PAGE ===== */
+  .cart-page { background: var(--cream); padding-top: 70px; min-height: 100vh; }
+  .cart-layout { display: grid; grid-template-columns: 1fr 380px; gap: 32px; padding: 40px 80px; }
+  .cart-main { }
+  .cart-sidebar { }
+  .cart-title { font-family: var(--font-display); font-size: 36px; font-weight: 900; margin-bottom: 28px; }
+  .cart-empty { text-align: center; padding: 80px 40px; color: #aaa; }
+  .cart-empty-icon { font-size: 60px; margin-bottom: 16px; }
+  .cart-empty-text { font-size: 18px; font-weight: 600; margin-bottom: 8px; }
+  .cart-item {
+    background: white; border-radius: 20px; padding: 20px; display: flex; gap: 16px;
+    align-items: center; margin-bottom: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  }
+  .cart-item-img { width: 90px; height: 90px; border-radius: 14px; overflow: hidden; flex-shrink: 0; }
+  .cart-item-img img { width: 100%; height: 100%; object-fit: cover; }
+  .cart-item-info { flex: 1; }
+  .cart-item-name { font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+  .cart-item-desc { font-size: 13px; color: #888; margin-bottom: 8px; }
+  .cart-item-macros { display: flex; gap: 10px; }
+  .cart-macro { font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 6px; }
+  .cart-item-actions { display: flex; align-items: center; gap: 16px; flex-direction: column; align-items: flex-end; }
+  .qty-ctrl { display: flex; align-items: center; gap: 8px; }
+  .qty-btn {
+    width: 32px; height: 32px; border-radius: 50%; border: 2px solid var(--forest-green);
+    background: white; font-size: 18px; cursor: pointer; display: flex; align-items: center;
+    justify-content: center; color: var(--forest-green); font-weight: 700; transition: all 0.2s;
+  }
+  .qty-btn:hover { background: var(--forest-green); color: white; }
+  .qty-num { font-family: var(--font-mono); font-weight: 700; font-size: 16px; min-width: 24px; text-align: center; }
+  .cart-item-price { font-family: var(--font-display); font-size: 20px; font-weight: 900; color: var(--forest-green); }
+  .cart-remove { background: none; border: none; color: #ccc; cursor: pointer; font-size: 18px; transition: color 0.2s; }
+  .cart-remove:hover { color: var(--tomato-burst); }
+  .order-summary {
+    background: white; border-radius: 20px; padding: 28px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.07); position: sticky; top: 90px;
+  }
+  .summary-title { font-family: var(--font-display); font-size: 22px; font-weight: 900; margin-bottom: 24px; }
+  .summary-row { display: flex; justify-content: space-between; margin-bottom: 14px; font-size: 15px; }
+  .summary-row.total { font-weight: 700; font-size: 18px; border-top: 2px solid var(--cream); padding-top: 14px; margin-top: 10px; }
+  .promo-input { display: flex; gap: 10px; margin: 16px 0; }
+  .promo-input input {
+    flex: 1; padding: 10px 14px; border: 2px solid #eee; border-radius: 10px;
+    font-family: var(--font-body); font-size: 14px; outline: none;
+  }
+  .promo-input input:focus { border-color: var(--forest-green); }
+  .promo-btn {
+    padding: 10px 16px; background: var(--forest-green); color: white; border: none;
+    border-radius: 10px; font-weight: 600; font-size: 14px; cursor: pointer;
+  }
+  .checkout-btn {
+    width: 100%; padding: 16px; background: var(--crisp-carrot); color: white; border: none;
+    border-radius: 14px; font-weight: 700; font-size: 16px; cursor: pointer;
+    transition: background 0.2s; margin-top: 8px;
+  }
+  .checkout-btn:hover { background: var(--tomato-burst); }
+  .rec-panel { background: white; border-radius: 20px; padding: 24px; margin-top: 24px; }
+  .rec-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+  .rec-items { display: flex; flex-direction: column; gap: 12px; }
+  .rec-item {
+    display: flex; gap: 12px; align-items: center; padding: 10px;
+    background: var(--cream); border-radius: 12px; cursor: pointer; transition: all 0.2s;
+  }
+  .rec-item:hover { background: #eee; }
+  .rec-item-img { width: 55px; height: 55px; border-radius: 10px; overflow: hidden; flex-shrink: 0; }
+  .rec-item-img img { width: 100%; height: 100%; object-fit: cover; }
+  .rec-item-info { flex: 1; }
+  .rec-item-name { font-weight: 600; font-size: 14px; margin-bottom: 2px; }
+  .rec-item-price { font-size: 12px; color: var(--forest-green); font-weight: 700; }
+  .rec-add-btn {
+    background: var(--forest-green); color: white; border: none; padding: 6px 14px;
+    border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer; flex-shrink: 0;
+  }
+
+  /* ===== CHECKOUT PAGE ===== */
+  .checkout-page { background: var(--cream); padding-top: 70px; min-height: 100vh; }
+  .checkout-layout { display: grid; grid-template-columns: 1fr 380px; gap: 32px; padding: 40px 80px; }
+  .checkout-section { background: white; border-radius: 20px; padding: 28px; margin-bottom: 20px; }
+  .checkout-section-title { font-family: var(--font-display); font-size: 20px; font-weight: 700; margin-bottom: 20px; }
+  .payment-options { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 20px; }
+  .payment-opt {
+    padding: 12px 20px; border: 2px solid #eee; border-radius: 12px; cursor: pointer;
+    display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; transition: all 0.2s;
+  }
+  .payment-opt:hover, .payment-opt.selected { border-color: var(--forest-green); color: var(--forest-green); }
+  .place-order-btn {
+    width: 100%; padding: 18px; background: var(--forest-green); color: white; border: none;
+    border-radius: 14px; font-weight: 700; font-size: 18px; cursor: pointer;
+    transition: background 0.2s; margin-top: 8px;
+  }
+  .place-order-btn:hover { background: var(--kiwi); }
+
+  /* ===== CONFIRMATION PAGE ===== */
+  .confirm-page {
+    background: var(--forest-green); padding-top: 70px; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .confirm-card {
+    background: white; border-radius: 32px; padding: 60px; max-width: 600px; width: 90%;
+    text-align: center; margin: 40px auto;
+  }
+  .confirm-icon { font-size: 72px; margin-bottom: 24px; }
+  .confirm-title { font-family: var(--font-display); font-size: 42px; font-weight: 900; color: var(--forest-green); margin-bottom: 12px; }
+  .confirm-sub { color: #666; font-size: 17px; line-height: 1.6; margin-bottom: 32px; }
+  .confirm-time {
+    background: var(--cream); border-radius: 20px; padding: 28px; margin-bottom: 32px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .confirm-time-label { font-size: 14px; color: #888; margin-bottom: 4px; }
+  .confirm-time-val { font-family: var(--font-display); font-size: 28px; font-weight: 900; color: var(--forest-green); }
+  .confirm-order-id { font-family: var(--font-mono); font-size: 14px; color: #aaa; margin-bottom: 32px; }
+  .confirm-progress { background: #eee; border-radius: 50px; height: 8px; margin-bottom: 12px; overflow: hidden; }
+  .confirm-progress-bar { height: 100%; background: var(--kiwi); width: 15%; border-radius: 50px; animation: progress 2s ease-out forwards; }
+  @keyframes progress { to { width: 20%; } }
+  .confirm-steps { display: flex; justify-content: space-between; margin-bottom: 32px; }
+  .confirm-step { text-align: center; }
+  .confirm-step-dot {
+    width: 10px; height: 10px; border-radius: 50%; background: #ddd; margin: 0 auto 4px;
+  }
+  .confirm-step-dot.done { background: var(--kiwi); }
+  .confirm-step-label { font-size: 11px; color: #aaa; }
+  .back-home-btn {
+    background: var(--forest-green); color: white; border: none; padding: 16px 40px;
+    border-radius: 50px; font-weight: 700; font-size: 16px; cursor: pointer; transition: all 0.2s;
+  }
+  .back-home-btn:hover { background: var(--kiwi); }
+
+  /* ===== MENU PAGE ===== */
+  .menu-page { background: var(--cream); padding-top: 70px; }
+  .menu-hero {
+    background: var(--sunshine); padding: 80px;
+    display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
+  }
+  .menu-hero-text h1 { font-family: var(--font-display); font-size: 64px; font-weight: 900; line-height: 1.0; margin-bottom: 20px; color: var(--dark); }
+  .menu-hero-text p { font-size: 17px; color: rgba(26,26,26,0.7); line-height: 1.6; }
+  .menu-hero-img { border-radius: 24px; overflow: hidden; }
+  .menu-hero-img img { width: 100%; height: 400px; object-fit: cover; }
+  .menu-categories { padding: 60px 80px; }
+  .menu-cat-title { font-family: var(--font-display); font-size: 36px; font-weight: 900; margin-bottom: 32px; }
+  .menu-cat-section { margin-bottom: 60px; }
+  .menu-cat-label {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: var(--font-display); font-size: 26px; font-weight: 700; margin-bottom: 24px;
+    padding: 8px 20px; background: var(--forest-green); color: var(--cream); border-radius: 50px;
+  }
+  .menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+
+  /* Toast */
+  .toast {
+    position: fixed; bottom: 30px; right: 30px; background: var(--forest-green); color: white;
+    padding: 16px 24px; border-radius: 14px; font-weight: 600; font-size: 15px; z-index: 9999;
+    transform: translateY(100px); transition: transform 0.3s; box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+  }
+  .toast.show { transform: translateY(0); }
+
+  /* Footer */
+  footer {
+    background: var(--dark); color: rgba(255,255,255,0.6); padding: 60px 80px;
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 40px;
+  }
+  .footer-brand { }
+  .footer-logo { font-family: var(--font-display); font-size: 28px; color: var(--sunshine); font-weight: 900; margin-bottom: 12px; }
+  .footer-desc { font-size: 14px; line-height: 1.6; max-width: 260px; }
+  .footer-col h4 { color: white; font-weight: 700; margin-bottom: 16px; font-size: 15px; }
+  .footer-col a { display: block; color: rgba(255,255,255,0.6); text-decoration: none; font-size: 14px; margin-bottom: 8px; cursor: pointer; transition: color 0.2s; }
+  .footer-col a:hover { color: var(--sunshine); }
+  .footer-bottom { background: #111; padding: 20px 80px; color: rgba(255,255,255,0.3); font-size: 13px; display: flex; justify-content: space-between; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 8px; }
+  ::-webkit-scrollbar-track { background: var(--cream); }
+  ::-webkit-scrollbar-thumb { background: var(--forest-green); border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <div class="nav-logo" onclick="showPage('home')">Nourish<span>Box</span></div>
+  <div class="nav-links">
+    <a onclick="showPage('home')" id="nav-home" class="active">Home</a>
+    <a onclick="showPage('menu')" id="nav-menu">Menu</a>
+    <a onclick="showPage('nutrition')" id="nav-nutrition">Nutrition</a>
+    <a onclick="showPage('about')" id="nav-about">About Us</a>
+  </div>
+  <button class="nav-cart" onclick="showPage('cart')">
+    🛒 Cart <span class="cart-badge" id="cartBadge">0</span>
+  </button>
+</nav>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- FOOD DETAIL MODAL -->
+<div class="modal-overlay" id="foodModal" onclick="closeModal(event)">
+  <div class="modal" id="modalContent">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-hero">
+      <img id="modalImg" src="" alt="">
+      <div class="modal-hero-overlay">
+        <div class="modal-title" id="modalTitle"></div>
+      </div>
+    </div>
+    <div class="modal-body">
+      <div class="modal-left">
+        <div class="modal-section-title">About this Dish</div>
+        <div class="modal-desc" id="modalDesc"></div>
+        <div class="modal-section-title">Taste Profile</div>
+        <div class="taste-profile" id="modalTaste"></div>
+        <div class="modal-section-title">Ingredients</div>
+        <div class="ingredients-list" id="modalIngredients"></div>
+        <div class="modal-section-title">Best For</div>
+        <div class="occasion-list" id="modalOccasions"></div>
+        <div class="modal-section-title" style="margin-top:20px;">Customer Reviews</div>
+        <div class="reviews-list" id="modalReviews"></div>
+      </div>
+      <div class="modal-right">
+        <div class="modal-section-title">Nutritional Information</div>
+        <div class="nutrition-grid" id="modalNutrition"></div>
+        <div style="background:var(--cream);border-radius:12px;padding:16px;margin-top:4px;">
+          <div style="font-weight:700;font-size:13px;margin-bottom:8px;color:#666;">DIETARY INFO</div>
+          <div id="modalDietary" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <div>
+        <div style="font-size:13px;color:#aaa;">Price per serving</div>
+        <div class="modal-price" id="modalPrice"></div>
+      </div>
+      <button class="modal-add-btn" id="modalAddBtn" onclick="addFromModal()">Add to Cart</button>
+    </div>
+  </div>
+</div>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+  <!-- HERO -->
+  <section class="hero">
+    <div>
+      <div class="hero-tag">🌿 Nutrition-First Delivery</div>
+      <h1 class="hero-title">Eat <span>Smart,</span><br>Live Better.</h1>
+      <p class="hero-sub">Real food, real nutrition. Every meal crafted by expert chefs with your health in mind. See every calorie, every macro, every ingredient — before you order.</p>
+      <div class="hero-btns">
+        <button class="btn-primary" onclick="showPage('menu')">Explore Menu</button>
+        <button class="btn-outline" onclick="showPage('nutrition')">Check My Nutrition</button>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-num">120+</div>
+          <div class="stat-label">Healthy Dishes</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">4.9★</div>
+          <div class="stat-label">Avg Rating</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">30min</div>
+          <div class="stat-label">Delivery</div>
+        </div>
+      </div>
+    </div>
+    <div class="hero-image-block">
+      <div class="hero-main-img">
+        <img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=800&q=80" alt="Healthy food bowl">
+      </div>
+      <div class="hero-float-card">
+        <div class="float-card-title">Today's Top Pick</div>
+        <div class="macros-mini">
+          <div class="macro-dot"><div class="macro-dot-circle" style="background:#d4edda;color:#18542a;">P</div><div class="macro-dot-label">Protein</div></div>
+          <div class="macro-dot"><div class="macro-dot-circle" style="background:#fff3cd;color:#856404;">C</div><div class="macro-dot-label">Carbs</div></div>
+          <div class="macro-dot"><div class="macro-dot-circle" style="background:#f8d7da;color:#721c24;">F</div><div class="macro-dot-label">Fats</div></div>
+        </div>
+      </div>
+      <div class="hero-float-card2">
+        <div class="float2-title">98% Loved This Week</div>
+        <div class="float2-stars">★★★★★</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOD SECTION -->
+  <section class="food-section">
+    <span class="section-tag">🍽 Featured Meals</span>
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:20px;">
+      <div>
+        <h2 class="section-title">Crafted for Your<br>Wellness Goals</h2>
+        <p class="section-sub">Every dish is designed by our nutritionist-chef team with full macro transparency.</p>
+      </div>
+      <button class="btn-primary" onclick="showPage('menu')" style="flex-shrink:0;">View Full Menu →</button>
+    </div>
+    <div class="food-filters">
+      <button class="filter-btn active" onclick="filterFood('all', this)">All</button>
+      <button class="filter-btn" onclick="filterFood('highprotein', this)">High Protein 💪</button>
+      <button class="filter-btn" onclick="filterFood('lowcarb', this)">Low Carb 🥗</button>
+      <button class="filter-btn" onclick="filterFood('vegan', this)">Vegan 🌱</button>
+      <button class="filter-btn" onclick="filterFood('glutenfree', this)">Gluten Free</button>
+      <button class="filter-btn" onclick="filterFood('weightloss', this)">Weight Loss</button>
+    </div>
+    <div class="food-grid" id="homeGrid"></div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-brand">
+      <div class="footer-logo">NourishBox</div>
+      <div class="footer-desc">Real food, real nutrition. Delivering health to your door since 2021. Made with love by our chef team.</div>
+    </div>
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <a onclick="showPage('menu')">Full Menu</a>
+      <a onclick="showPage('nutrition')">Nutrition Guide</a>
+      <a onclick="showPage('about')">About Us</a>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <a>FAQ</a>
+      <a>Track Order</a>
+      <a>Contact Us</a>
+    </div>
+    <div class="footer-col">
+      <h4>Legal</h4>
+      <a>Privacy Policy</a>
+      <a>Terms of Service</a>
+      <a>Allergen Info</a>
+    </div>
+  </footer>
+  <div class="footer-bottom">
+    <span>© 2026 NourishBox. All rights reserved.</span>
+    <span>Made with 🌿 for your health</span>
+  </div>
+</div>
+
+<!-- MENU PAGE -->
+<div class="page" id="page-menu">
+  <div class="menu-hero">
+    <div class="menu-hero-text">
+      <h1>Our Full<br>Menu.</h1>
+      <p>Every dish crafted with precision nutrition and chef-grade ingredients. Browse by category and find your perfect meal.</p>
+    </div>
+    <div class="menu-hero-img">
+      <img src="https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=800&q=80" alt="Healthy menu spread">
+    </div>
+  </div>
+  <div class="menu-categories">
+    <div class="menu-cat-section">
+      <div class="menu-cat-label">🥗 Power Bowls & Salads</div>
+      <div class="menu-grid" id="menuBowls"></div>
+    </div>
+    <div class="menu-cat-section">
+      <div class="menu-cat-label">🍱 Wholesome Mains</div>
+      <div class="menu-grid" id="menuMains"></div>
+    </div>
+    <div class="menu-cat-section">
+      <div class="menu-cat-label">🥤 Nourishing Beverages</div>
+      <div class="menu-grid" id="menuBeverages"></div>
+    </div>
+    <div class="menu-cat-section">
+      <div class="menu-cat-label">🍮 Guilt-Free Desserts</div>
+      <div class="menu-grid" id="menuDesserts"></div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-brand">
+      <div class="footer-logo">NourishBox</div>
+      <div class="footer-desc">Real food, real nutrition. Delivering health to your door since 2021.</div>
+    </div>
+    <div class="footer-col"><h4>Pages</h4><a onclick="showPage('home')">Home</a><a onclick="showPage('nutrition')">Nutrition</a><a onclick="showPage('about')">About</a></div>
+    <div class="footer-col"><h4>Support</h4><a>FAQ</a><a>Contact</a></div>
+    <div class="footer-col"><h4>Legal</h4><a>Privacy</a><a>Terms</a></div>
+  </footer>
+</div>
+
+<!-- NUTRITION PAGE -->
+<div class="page" id="page-nutrition">
+  <div class="nutrition-page">
+    <div class="nutrition-hero">
+      <div>
+        <span class="section-tag" style="color:var(--sunshine);">🔬 Nutrition Science</span>
+        <h1 style="font-family:var(--font-display);font-size:60px;font-weight:900;color:var(--cream);line-height:1.05;margin-bottom:20px;">Know What<br><span style="color:var(--sunshine);">Your Body</span><br>Needs.</h1>
+        <p style="color:rgba(243,232,204,0.75);font-size:17px;line-height:1.7;">Enter your details and we'll calculate your daily nutritional requirements — then show you exactly which meals hit your targets.</p>
+      </div>
+      <div class="nutrition-form-section">
+        <div class="form-title">Calculate Your Daily Needs</div>
+        <div class="form-sub">Get personalized macro & micro nutrient targets</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Age</label>
+            <input type="number" class="form-input" id="nutAge" placeholder="25" min="10" max="100">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Gender</label>
+            <select class="form-select" id="nutGender">
+              <option value="male">Male</option>
+              <option value="female">Female</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">Height (cm)</label>
+            <input type="number" class="form-input" id="nutHeight" placeholder="170" min="100" max="250">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Weight (kg)</label>
+            <input type="number" class="form-input" id="nutWeight" placeholder="70" min="30" max="250">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Activity Level</label>
+          <select class="form-select" id="nutActivity">
+            <option value="1.2">Sedentary (little/no exercise)</option>
+            <option value="1.375">Lightly Active (1-3 days/week)</option>
+            <option value="1.55" selected>Moderately Active (3-5 days/week)</option>
+            <option value="1.725">Very Active (6-7 days/week)</option>
+            <option value="1.9">Extra Active (athlete)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Goal</label>
+          <select class="form-select" id="nutGoal">
+            <option value="maintain">Maintain Weight</option>
+            <option value="loss">Lose Weight</option>
+            <option value="gain">Build Muscle</option>
+          </select>
+        </div>
+        <button class="calc-btn" onclick="calculateNutrition()">Calculate My Needs →</button>
+        <div class="nutrition-results" id="nutritionResults">
+          <div class="results-title">Your Daily Targets 🎯</div>
+          <div class="results-grid" id="resultsGrid"></div>
+          <div style="margin-top:16px;padding:14px;background:var(--cream);border-radius:12px;">
+            <p style="font-size:13px;color:#666;line-height:1.5;" id="nutritionTip"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="nutrient-info-grid">
+      <div class="nutrient-card" style="border-top:5px solid var(--crisp-carrot);">
+        <div class="nutrient-icon">💪</div>
+        <div class="nutrient-name">Protein</div>
+        <div class="nutrient-desc">Essential for muscle repair, immune function, and enzyme production. Protein is the building block of every cell in your body.</div>
+        <div class="nutrient-rda">RDA: 0.8–1.6g per kg body weight</div>
+        <div class="nutrient-sources">Found in: Chicken, legumes, quinoa, Greek yogurt, eggs</div>
+      </div>
+      <div class="nutrient-card" style="border-top:5px solid var(--sunshine);">
+        <div class="nutrient-icon">⚡</div>
+        <div class="nutrient-name">Carbohydrates</div>
+        <div class="nutrient-desc">Your body's primary energy source. Choose complex carbs for sustained energy and better blood sugar control.</div>
+        <div class="nutrient-rda">RDA: 45–65% of total calories</div>
+        <div class="nutrient-sources">Found in: Oats, brown rice, sweet potato, fruits, vegetables</div>
+      </div>
+      <div class="nutrient-card" style="border-top:5px solid var(--kiwi);">
+        <div class="nutrient-icon">🥑</div>
+        <div class="nutrient-name">Healthy Fats</div>
+        <div class="nutrient-desc">Critical for brain health, hormone production, and fat-soluble vitamin absorption. Not all fats are equal.</div>
+        <div class="nutrient-rda">RDA: 20–35% of total calories</div>
+        <div class="nutrient-sources">Found in: Avocado, olive oil, nuts, seeds, fatty fish</div>
+      </div>
+      <div class="nutrient-card" style="border-top:5px solid var(--forest-green);">
+        <div class="nutrient-icon">🦴</div>
+        <div class="nutrient-name">Calcium</div>
+        <div class="nutrient-desc">Vital for bone strength, muscle contraction, and nerve signaling. Especially important during growth and ageing.</div>
+        <div class="nutrient-rda">RDA: 1000–1200mg/day</div>
+        <div class="nutrient-sources">Found in: Dairy, leafy greens, tofu, sesame, almonds</div>
+      </div>
+      <div class="nutrient-card" style="border-top:5px solid var(--tomato-burst);">
+        <div class="nutrient-icon">🩸</div>
+        <div class="nutrient-name">Iron</div>
+        <div class="nutrient-desc">Powers oxygen transport through your blood. Low iron causes fatigue and affects immunity and cognitive function.</div>
+        <div class="nutrient-rda">RDA: 8mg (men) / 18mg (women)</div>
+        <div class="nutrient-sources">Found in: Spinach, lentils, red meat, pumpkin seeds</div>
+      </div>
+      <div class="nutrient-card" style="border-top:5px solid var(--sunshine);">
+        <div class="nutrient-icon">🫀</div>
+        <div class="nutrient-name">Magnesium</div>
+        <div class="nutrient-desc">Involved in 300+ enzymatic reactions. Supports muscle function, sleep quality, and heart health.</div>
+        <div class="nutrient-rda">RDA: 310–420mg/day</div>
+        <div class="nutrient-sources">Found in: Dark chocolate, nuts, legumes, whole grains</div>
+      </div>
+      <div class="nutrient-card" style="border-top:5px solid var(--crisp-carrot);">
+        <div class="nutrient-icon">🌞</div>
+        <div class="nutrient-name">Vitamin D</div>
+        <div class="nutrient-desc">Critical for calcium absorption, immune defense, and mood regulation. Most people are deficient, especially indoors.</div>
+        <div class="nutrient-rda">RDA: 600–2000 IU/day</div>
+        <div class="nutrient-sources">Found in: Fatty fish, egg yolks, fortified foods, sunlight</div>
+      </div>
+      <div class="nutrient-card" style="border-top:5px solid var(--kiwi);">
+        <div class="nutrient-icon">🫁</div>
+        <div class="nutrient-name">Fiber</div>
+        <div class="nutrient-desc">Feeds your gut microbiome, regulates blood sugar, lowers cholesterol, and keeps digestion smooth and regular.</div>
+        <div class="nutrient-rda">RDA: 25g (women) / 38g (men) per day</div>
+        <div class="nutrient-sources">Found in: Oats, beans, vegetables, fruits, whole grains</div>
+      </div>
+      <div class="nutrient-card" style="border-top:5px solid var(--forest-green);">
+        <div class="nutrient-icon">💧</div>
+        <div class="nutrient-name">Hydration</div>
+        <div class="nutrient-desc">Water is essential for every bodily function — from temperature regulation to nutrient transport and toxin removal.</div>
+        <div class="nutrient-rda">RDA: 2–3.5 litres/day</div>
+        <div class="nutrient-sources">Found in: Water, herbal teas, fruits, vegetables, soups</div>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-brand"><div class="footer-logo">NourishBox</div><div class="footer-desc">Real food, real nutrition.</div></div>
+    <div class="footer-col"><h4>Pages</h4><a onclick="showPage('home')">Home</a><a onclick="showPage('menu')">Menu</a><a onclick="showPage('about')">About</a></div>
+    <div class="footer-col"><h4>Support</h4><a>FAQ</a><a>Contact</a></div>
+    <div class="footer-col"><h4>Legal</h4><a>Privacy</a><a>Terms</a></div>
+  </footer>
+</div>
+
+<!-- ABOUT PAGE -->
+<div class="page" id="page-about">
+  <div class="about-page">
+    <div class="about-hero">
+      <div class="about-story">
+        <span class="section-tag" style="color:rgba(255,255,255,0.7);">🌿 Our Story</span>
+        <h1 style="font-family:var(--font-display);font-size:60px;font-weight:900;line-height:1.05;margin-bottom:24px;">Food Made<br>With Purpose.</h1>
+        <p style="font-size:17px;line-height:1.7;opacity:0.85;margin-bottom:20px;">NourishBox started in 2021 with one simple belief: healthy food shouldn't be boring, expensive, or hard to understand. Our founders — a nutritionist and a Michelin-star chef — joined hands to build a kitchen that serves your body as much as it delights your palate.</p>
+        <p style="font-size:17px;line-height:1.7;opacity:0.85;">Every recipe is developed through months of testing, every ingredient sourced from verified local farms, and every calorie count verified by our registered dietitians.</p>
+      </div>
+      <div class="about-hero-img">
+        <img src="https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=800&q=80" alt="Chef cooking healthy food">
+      </div>
+    </div>
+
+    <!-- TEAM -->
+    <div class="team-section">
+      <span class="section-tag">👨‍🍳 Meet Our Team</span>
+      <h2 class="section-title">The People Behind<br>Your Meals</h2>
+      <div class="team-grid">
+        <div class="team-card">
+          <div class="team-img"><img src="https://images.unsplash.com/photo-1607631568010-a87245c0daf8?w=400&q=80" alt="Chef Arjun"></div>
+          <div class="team-info">
+            <div class="team-name">Chef Arjun Mehta</div>
+            <div class="team-role">Head Chef & Co-Founder</div>
+            <div class="team-bio">15 years in fine dining across Mumbai and Paris. Arjun brings Michelin-grade technique to everyday healthy cooking.</div>
+          </div>
+        </div>
+        <div class="team-card">
+          <div class="team-img"><img src="https://images.unsplash.com/photo-1594381898411-846e7d193883?w=400&q=80" alt="Dr. Priya"></div>
+          <div class="team-info">
+            <div class="team-name">Dr. Priya Sharma</div>
+            <div class="team-role">Chief Nutritionist & Co-Founder</div>
+            <div class="team-bio">PhD in Clinical Nutrition from AIIMS. Designs every menu to align with real human nutritional science.</div>
+          </div>
+        </div>
+        <div class="team-card">
+          <div class="team-img"><img src="https://images.unsplash.com/photo-1574966739987-65f4a0da20d7?w=400&q=80" alt="Chef Rohan"></div>
+          <div class="team-info">
+            <div class="team-name">Chef Rohan Kapoor</div>
+            <div class="team-role">Sous Chef — Global Flavors</div>
+            <div class="team-bio">Specialises in Asian and Mediterranean cuisine. Rohan ensures every healthy dish is bursting with bold, authentic flavour.</div>
+          </div>
+        </div>
+        <div class="team-card">
+          <div class="team-img"><img src="https://images.unsplash.com/photo-1607631568010-a87245c0daf8?w=400&q=80" alt="Anika"></div>
+          <div class="team-info">
+            <div class="team-name">Anika Verma</div>
+            <div class="team-role">Dietitian — Menu R&D</div>
+            <div class="team-bio">Registered dietitian who translates nutritional targets into meals people actually want to eat, every single day.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KITCHEN -->
+    <div class="kitchen-section">
+      <div class="kitchen-text">
+        <span class="section-tag" style="color:var(--sunshine);">🏭 Our Kitchen</span>
+        <h2 style="font-family:var(--font-display);font-size:48px;font-weight:900;color:var(--cream);margin-bottom:20px;">A Kitchen Built on Transparency</h2>
+        <p style="color:rgba(243,232,204,0.8);font-size:16px;line-height:1.7;margin-bottom:16px;">Our FSSAI-certified, glass-walled kitchen in Pune operates at the highest hygiene standards. Every station is dedicated — prep, cook, plate, pack — with strict temperature controls and no cross-contamination protocols.</p>
+        <p style="color:rgba(243,232,204,0.8);font-size:16px;line-height:1.7;margin-bottom:16px;">We source 80% of our produce from local farms within 100km of our kitchen. Every ingredient is logged, dated, and traceable back to its source farm.</p>
+        <p style="color:rgba(243,232,204,0.8);font-size:16px;line-height:1.7;">No MSG. No artificial colours. No hidden preservatives. What you see in the ingredient list is exactly what goes in your food.</p>
+      </div>
+      <div class="kitchen-images">
+        <img src="https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=600&q=80" alt="Kitchen prep">
+        <img src="https://images.unsplash.com/photo-1466637574441-749b8f19452f?w=600&q=80" alt="Cooking">
+        <img src="https://images.unsplash.com/photo-1547592166-23ac45744acd?w=600&q=80" alt="Plating">
+        <img src="https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=600&q=80" alt="Fresh ingredients">
+      </div>
+    </div>
+
+    <!-- VALUES -->
+    <div class="values-section">
+      <span class="section-tag">💚 What We Stand For</span>
+      <h2 class="section-title">Our Values</h2>
+      <div class="values-grid">
+        <div class="value-card">
+          <div class="value-icon">🔬</div>
+          <div class="value-title">Science-Backed Nutrition</div>
+          <div class="value-text">Every meal is formulated based on peer-reviewed nutritional research. We don't follow trends — we follow evidence.</div>
+        </div>
+        <div class="value-card" style="border-top-color:var(--crisp-carrot);">
+          <div class="value-icon">🌾</div>
+          <div class="value-title">Farm-to-Fork Sourcing</div>
+          <div class="value-text">Direct relationships with 40+ local farms ensure seasonal freshness and fair pay for the farmers who grow your food.</div>
+        </div>
+        <div class="value-card" style="border-top-color:var(--forest-green);">
+          <div class="value-icon">♻️</div>
+          <div class="value-title">Zero-Waste Kitchen</div>
+          <div class="value-text">100% compostable packaging. Vegetable scraps become stocks. Leftovers become staff meals. Nothing goes to landfill.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <footer>
+    <div class="footer-brand"><div class="footer-logo">NourishBox</div><div class="footer-desc">Real food, real nutrition. Delivering health since 2021.</div></div>
+    <div class="footer-col"><h4>Pages</h4><a onclick="showPage('home')">Home</a><a onclick="showPage('menu')">Menu</a><a onclick="showPage('nutrition')">Nutrition</a></div>
+    <div class="footer-col"><h4>Support</h4><a>FAQ</a><a>Contact</a></div>
+    <div class="footer-col"><h4>Legal</h4><a>Privacy</a><a>Terms</a></div>
+  </footer>
+</div>
+
+<!-- CART PAGE -->
+<div class="page" id="page-cart">
+  <div class="cart-page">
+    <div class="cart-layout">
+      <div class="cart-main">
+        <div class="cart-title">Your Cart 🛒</div>
+        <div id="cartItemsContainer"></div>
+      </div>
+      <div class="cart-sidebar">
+        <div class="order-summary">
+          <div class="summary-title">Order Summary</div>
+          <div class="summary-row"><span>Subtotal</span><span id="summarySubtotal">₹0</span></div>
+          <div class="summary-row"><span>Delivery</span><span style="color:var(--kiwi);font-weight:600;">FREE</span></div>
+          <div class="summary-row"><span>GST (5%)</span><span id="summaryGst">₹0</span></div>
+          <div class="summary-row total"><span>Total</span><span id="summaryTotal">₹0</span></div>
+          <div class="promo-input">
+            <input type="text" placeholder="Promo code" id="promoInput">
+            <button class="promo-btn" onclick="applyPromo()">Apply</button>
+          </div>
+          <button class="checkout-btn" onclick="showPage('checkout')">Proceed to Checkout →</button>
+        </div>
+        <div class="rec-panel">
+          <div class="rec-title">Add to Your Meal 🍵</div>
+          <div class="rec-items" id="recItems"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKOUT PAGE -->
+<div class="page" id="page-checkout">
+  <div class="checkout-page">
+    <div class="checkout-layout">
+      <div>
+        <div class="checkout-section">
+          <div class="checkout-section-title">Delivery Address</div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">Full Name</label><input type="text" class="form-input" placeholder="Rahul Sharma"></div>
+            <div class="form-group"><label class="form-label">Phone</label><input type="text" class="form-input" placeholder="+91 98765 43210"></div>
+          </div>
+          <div class="form-group"><label class="form-label">Address Line 1</label><input type="text" class="form-input" placeholder="Flat 4B, Harmony Heights"></div>
+          <div class="form-row">
+            <div class="form-group"><label class="form-label">City</label><input type="text" class="form-input" value="Pune"></div>
+            <div class="form-group"><label class="form-label">PIN Code</label><input type="text" class="form-input" placeholder="411001"></div>
+          </div>
+        </div>
+        <div class="checkout-section">
+          <div class="checkout-section-title">Delivery Time</div>
+          <div class="payment-options">
+            <div class="payment-opt selected">🚀 ASAP (25-35 min)</div>
+            <div class="payment-opt" onclick="selectOpt(this)">🕐 Schedule for Later</div>
+          </div>
+        </div>
+        <div class="checkout-section">
+          <div class="checkout-section-title">Payment Method</div>
+          <div class="payment-options" style="flex-direction:column;">
+            <div class="payment-opt selected" onclick="selectPayment(this)">📱 UPI (GPay / PhonePe)</div>
+            <div class="payment-opt" onclick="selectPayment(this)">💳 Credit / Debit Card</div>
+            <div class="payment-opt" onclick="selectPayment(this)">🏦 Net Banking</div>
+            <div class="payment-opt" onclick="selectPayment(this)">💵 Cash on Delivery</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="order-summary" style="position:sticky;top:90px;">
+          <div class="summary-title">Order Summary</div>
+          <div id="checkoutItems" style="margin-bottom:16px;"></div>
+          <div class="summary-row"><span>Subtotal</span><span id="coSubtotal">₹0</span></div>
+          <div class="summary-row"><span>Delivery</span><span style="color:var(--kiwi);font-weight:600;">FREE</span></div>
+          <div class="summary-row"><span>GST (5%)</span><span id="coGst">₹0</span></div>
+          <div class="summary-row total"><span>Total</span><span id="coTotal">₹0</span></div>
+          <button class="place-order-btn" onclick="placeOrder()">Place Order 🎉</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONFIRMATION PAGE -->
+<div class="page" id="page-confirmation">
+  <div class="confirm-page">
+    <div class="confirm-card">
+      <div class="confirm-icon">🎉</div>
+      <div class="confirm-title">Order Placed!</div>
+      <div class="confirm-sub">Your healthy meal is being prepared with love by our chefs. Sit back and let the goodness come to you.</div>
+      <div class="confirm-order-id" id="confirmOrderId">Order #NB-284719</div>
+      <div class="confirm-time">
+        <div>
+          <div class="confirm-time-label">Estimated Delivery</div>
+          <div class="confirm-time-val" id="confirmTime">28–35 min</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="confirm-time-label">Total Paid</div>
+          <div class="confirm-time-val" id="confirmTotal">₹0</div>
+        </div>
+      </div>
+      <div class="confirm-steps">
+        <div class="confirm-step"><div class="confirm-step-dot done"></div><div class="confirm-step-label">Confirmed</div></div>
+        <div class="confirm-step"><div class="confirm-step-dot"></div><div class="confirm-step-label">Preparing</div></div>
+        <div class="confirm-step"><div class="confirm-step-dot"></div><div class="confirm-step-label">Packed</div></div>
+        <div class="confirm-step"><div class="confirm-step-dot"></div><div class="confirm-step-label">On the Way</div></div>
+        <div class="confirm-step"><div class="confirm-step-dot"></div><div class="confirm-step-label">Delivered</div></div>
+      </div>
+      <div class="confirm-progress"><div class="confirm-progress-bar"></div></div>
+      <div style="margin-bottom:32px;padding:16px;background:var(--cream);border-radius:14px;">
+        <p style="font-size:13px;color:#666;">📱 You'll receive an SMS update when your order is on its way. Our delivery partner will call you before arriving.</p>
+      </div>
+      <button class="back-home-btn" onclick="goHome()">Back to Home</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== DATA =====
+const foods = [
+  {
+    id: 1, name: "Quinoa Power Bowl", price: 349, calories: 420, category: "bowls",
+    tags: ["highprotein","vegan","glutenfree"],
+    badge: "Best Seller", rating: 4.9,
+    img: "https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=600&q=80",
+    desc: "A vibrant bowl packed with fluffy quinoa, roasted sweet potato, chickpeas, and a rainbow of seasonal vegetables topped with tahini dressing.",
+    longDesc: "Our Quinoa Power Bowl is the cornerstone of NourishBox's philosophy — a meal that looks as beautiful as it makes you feel. The base is perfectly cooked organic quinoa, fluffy and nutty, crowned with caramel-roasted sweet potato cubes, crispy spiced chickpeas, raw cucumber ribbons, cherry tomatoes, and pickled red onions. The dressing is a house-made sesame tahini blended with lemon, garlic, and a touch of maple — creamy, tangy, and deeply satisfying.",
+    taste: ["Nutty", "Earthy", "Slightly Tangy", "Creamy", "Hearty"],
+    ingredients: ["Organic Quinoa", "Sweet Potato", "Chickpeas", "Cherry Tomatoes", "Cucumber", "Red Onion", "Tahini", "Lemon", "Garlic", "Maple Syrup", "Olive Oil"],
+    occasions: ["Post-Workout", "Lunch", "Meal Prep", "Vegetarian Gathering", "Weight Loss"],
+    nutrition: { Protein: "22g", Carbs: "58g", Fats: "12g", Fiber: "9g", Iron: "4.2mg", Magnesium: "85mg", Potassium: "720mg", Calcium: "95mg", Zinc: "2.8mg" },
+    dietary: ["🌱 Vegan", "🌾 Gluten-Free", "🥗 High Fiber", "💪 High Protein"],
+    reviews: [
+      { name: "Sneha R.", stars: 5, text: "This bowl keeps me full for 5 hours. The tahini dressing is insane — I could drink it!" },
+      { name: "Karan M.", stars: 5, text: "Ordered 4 times this week. Best healthy food in Pune by far." },
+      { name: "Divya S.", stars: 4, text: "Love it. Would appreciate slightly more chickpeas but flavour is 10/10." }
+    ]
+  },
+  {
+    id: 2, name: "Grilled Salmon & Greens", price: 529, calories: 390, category: "mains",
+    tags: ["highprotein","lowcarb","glutenfree"],
+    badge: "Chef's Pick", rating: 4.8,
+    img: "https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=600&q=80",
+    desc: "Atlantic salmon fillet grilled to perfection, served on a bed of wilted spinach, steamed broccoli, and lemon herb sauce.",
+    longDesc: "Our Grilled Salmon is a masterclass in simple cooking done perfectly. A thick Atlantic salmon fillet — sustainably sourced — is marinated in our house blend of lemon zest, dill, garlic, and a whisper of smoked paprika, then seared hot and fast to create that gorgeous golden crust while keeping the inside silky and medium. Served on wilted garlic spinach and roasted tenderstem broccoli with a bright lemon-caper butter.",
+    taste: ["Rich", "Smoky", "Buttery", "Bright", "Herby"],
+    ingredients: ["Atlantic Salmon", "Baby Spinach", "Tenderstem Broccoli", "Lemon", "Dill", "Garlic", "Capers", "Olive Oil", "Smoked Paprika", "Black Pepper"],
+    occasions: ["Dinner", "Post-Workout", "Low Carb Diet", "Omega-3 Boost", "Date Night"],
+    nutrition: { Protein: "42g", Carbs: "14g", Fats: "18g", Fiber: "5g", Omega3: "2.8g", Vitamin_D: "680IU", Potassium: "890mg", Selenium: "45mcg", Zinc: "1.8mg" },
+    dietary: ["🐟 Omega-3 Rich", "🥩 High Protein", "🌾 Gluten-Free", "❤️ Heart Healthy"],
+    reviews: [
+      { name: "Rohan P.", stars: 5, text: "The salmon is perfectly cooked every single time. Absolutely love it." },
+      { name: "Anita K.", stars: 5, text: "Best salmon I've had in Pune. So fresh, so flavourful." }
+    ]
+  },
+  {
+    id: 3, name: "Turmeric Lentil Soup", price: 249, calories: 280, category: "mains",
+    tags: ["vegan","weightloss","highprotein"],
+    badge: "Immunity Boost", rating: 4.7,
+    img: "https://images.unsplash.com/photo-1547592166-23ac45744acd?w=600&q=80",
+    desc: "Golden lentil soup with turmeric, ginger, coconut milk, and a medley of anti-inflammatory spices. Warming, healing, delicious.",
+    longDesc: "Our Turmeric Lentil Soup is liquid gold — literally. Red and yellow lentils are slow-simmered with fresh turmeric root, ginger, cumin, coriander, and black pepper (which activates the curcumin), then finished with swirl of organic coconut milk for richness and a squeeze of lime for brightness. Topped with crispy shallots and fresh coriander. Each spoonful is deeply warming, complex, and profoundly nourishing.",
+    taste: ["Warming", "Earthy", "Mildly Spiced", "Creamy", "Deeply Comforting"],
+    ingredients: ["Red Lentils", "Yellow Lentils", "Fresh Turmeric", "Ginger", "Cumin", "Coriander", "Coconut Milk", "Lime", "Shallots", "Tomatoes", "Vegetable Stock"],
+    occasions: ["Sick Day Recovery", "Cold/Flu", "Immunity Boost", "Light Dinner", "Detox"],
+    nutrition: { Protein: "18g", Carbs: "42g", Fats: "7g", Fiber: "12g", Iron: "5.8mg", Folate: "280mcg", Potassium: "680mg", Zinc: "2.4mg", Curcumin: "85mg" },
+    dietary: ["🌱 Vegan", "🌾 Gluten-Free", "🔥 Anti-Inflammatory", "💚 Immunity Boosting"],
+    reviews: [
+      { name: "Priti J.", stars: 5, text: "Order this every time I'm under the weather. It genuinely makes me feel better." },
+      { name: "Arun S.", stars: 4, text: "Incredibly flavorful. Perfect balance of spice and comfort." }
+    ]
+  },
+  {
+    id: 4, name: "Acai Berry Smoothie Bowl", price: 299, calories: 340, category: "bowls",
+    tags: ["vegan","glutenfree"],
+    badge: "Antioxidant Rich", rating: 4.8,
+    img: "https://images.unsplash.com/photo-1590301157890-4810ed352733?w=600&q=80",
+    desc: "Thick Brazilian acai blend topped with fresh berries, banana, granola, coconut flakes, and a drizzle of raw honey.",
+    longDesc: "Our Acai Bowl starts with pure Brazilian açaí — no fillers, no added sugar — blended thick with frozen banana and almond milk until it's the consistency of soft-serve ice cream. The toppings tell the real story: fresh sliced strawberries, blueberries, banana coins, house-made activated granola, toasted coconut flakes, cacao nibs, and a drizzle of wildflower honey. It's visually stunning and nutritionally outstanding.",
+    taste: ["Berry Sweet", "Slightly Tart", "Crunchy", "Fresh", "Tropical"],
+    ingredients: ["Açaí Purée", "Frozen Banana", "Almond Milk", "Strawberries", "Blueberries", "House Granola", "Coconut Flakes", "Cacao Nibs", "Raw Honey", "Chia Seeds"],
+    occasions: ["Breakfast", "Brunch", "Post-Run", "Summer Treat", "Antioxidant Boost"],
+    nutrition: { Protein: "8g", Carbs: "62g", Fats: "11g", Fiber: "10g", Vitamin_C: "45mg", Antioxidants: "High", Iron: "2.1mg", Calcium: "140mg", Potassium: "520mg" },
+    dietary: ["🌱 Vegan", "🌾 Gluten-Free", "🫐 Antioxidant Rich", "💜 Heart Healthy"],
+    reviews: [
+      { name: "Meera G.", stars: 5, text: "I've had açaí bowls all over the world. This is top tier. Absolutely gorgeous." },
+      { name: "Siddharth L.", stars: 5, text: "The granola is insane. I wish I could buy it separately." }
+    ]
+  },
+  {
+    id: 5, name: "Chicken Pesto Wrap", price: 319, calories: 450, category: "mains",
+    tags: ["highprotein","lowcarb"],
+    badge: "High Protein", rating: 4.6,
+    img: "https://images.unsplash.com/photo-1626700051175-6818013e1d4f?w=600&q=80",
+    desc: "Grilled chicken breast with house-made basil pesto, romaine lettuce, roasted peppers, and feta in a whole wheat wrap.",
+    longDesc: "Our Chicken Pesto Wrap is the perfect handheld lunch — packed with lean grilled chicken breast, a generous smear of our house basil pesto (made fresh daily with Genovese basil, pine nuts, Parmesan, and good olive oil), crisp romaine, charred red peppers, and crumbled goat feta. All wrapped in a whole wheat tortilla that adds a pleasant nutty backbone. Every bite hits protein, healthy fat, and complex carbs.",
+    taste: ["Herby", "Savory", "Tangy", "Fresh", "Satisfying"],
+    ingredients: ["Chicken Breast", "Basil Pesto", "Whole Wheat Tortilla", "Romaine Lettuce", "Roasted Red Pepper", "Goat Feta", "Pine Nuts", "Lemon", "Olive Oil"],
+    occasions: ["Lunch", "Post-Workout", "Office Meal", "On-the-Go", "Muscle Building"],
+    nutrition: { Protein: "38g", Carbs: "34g", Fats: "16g", Fiber: "6g", Calcium: "180mg", Iron: "3.2mg", Potassium: "640mg", Vitamin_B12: "1.8mcg", Zinc: "3.1mg" },
+    dietary: ["🥩 High Protein", "💚 Whole Grain", "🧀 Rich in Calcium"],
+    reviews: [
+      { name: "Vikram T.", stars: 5, text: "This wrap is my daily lunch. Keeps me energised through the afternoon every time." },
+      { name: "Nidhi B.", stars: 4, text: "Pesto is so good. Wish the wrap was slightly bigger but nutrition is spot on." }
+    ]
+  },
+  {
+    id: 6, name: "Miso Glazed Tofu Bowl", price: 289, calories: 360, category: "bowls",
+    tags: ["vegan","highprotein","glutenfree"],
+    badge: "Gut Health", rating: 4.7,
+    img: "https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=600&q=80",
+    desc: "Crispy miso-glazed tofu over brown rice with steamed edamame, shredded carrot, cucumber, and sesame ginger dressing.",
+    longDesc: "This bowl is an ode to Japanese simplicity. Firm tofu is pressed, cubed, and lacquered in a umami-bomb miso-ginger glaze, then baked until the edges are caramel-crisp. It sits on a bed of nutty brown rice with blanched edamame, paper-thin cucumber, julienned carrots, and pickled ginger. The finishing touch is our sesame-ginger dressing — toasted sesame oil, rice vinegar, tamari, and a hit of fresh ginger.",
+    taste: ["Umami", "Nutty", "Tangy", "Crispy", "Light"],
+    ingredients: ["Firm Tofu", "White Miso", "Brown Rice", "Edamame", "Carrot", "Cucumber", "Sesame Seeds", "Ginger", "Rice Vinegar", "Tamari", "Sesame Oil"],
+    occasions: ["Lunch", "Light Dinner", "Gut Health", "Vegan Protein", "Asian Cuisine Night"],
+    nutrition: { Protein: "24g", Carbs: "52g", Fats: "10g", Fiber: "8g", Calcium: "210mg", Iron: "3.8mg", Probiotics: "Present", Zinc: "2.1mg", Magnesium: "78mg" },
+    dietary: ["🌱 Vegan", "🌾 Gluten-Free", "🦠 Probiotic-Rich", "💚 Gut-Friendly"],
+    reviews: [
+      { name: "Leila A.", stars: 5, text: "I never thought I'd love tofu this much. The miso glaze is unbelievable." },
+      { name: "Harsh N.", stars: 5, text: "The most flavourful vegan bowl I've ever had. Reorder every week." }
+    ]
+  },
+  {
+    id: 7, name: "Greek Chicken Salad", price: 299, calories: 310, category: "bowls",
+    tags: ["highprotein","lowcarb","glutenfree","weightloss"],
+    badge: "Low Cal", rating: 4.6,
+    img: "https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=600&q=80",
+    desc: "Grilled chicken, romaine, cherry tomatoes, kalamata olives, cucumber, red onion, and feta with house Greek dressing.",
+    longDesc: "A bright, refreshing Mediterranean salad that punches well above its caloric weight. We marinate chicken in oregano, lemon, and garlic, grill it to juicy perfection, and slice it over crisp romaine, sweet cherry tomatoes, briny kalamata olives, cool cucumber, shaved red onion, and generous chunks of barrel-aged feta. The dressing is a simple emulsion of cold-pressed olive oil, red wine vinegar, dried oregano, and a pinch of sea salt.",
+    taste: ["Fresh", "Briny", "Citrusy", "Herby", "Light"],
+    ingredients: ["Chicken Breast", "Romaine Lettuce", "Cherry Tomatoes", "Kalamata Olives", "Cucumber", "Red Onion", "Barrel-Aged Feta", "Olive Oil", "Red Wine Vinegar", "Oregano", "Lemon"],
+    occasions: ["Weight Loss", "Light Lunch", "Keto-Friendly", "Mediterranean Diet", "Summer"],
+    nutrition: { Protein: "34g", Carbs: "18g", Fats: "14g", Fiber: "5g", Calcium: "220mg", Vitamin_C: "38mg", Iron: "2.8mg", Potassium: "710mg", Sodium: "580mg" },
+    dietary: ["🥩 High Protein", "🌾 Gluten-Free", "🫒 Mediterranean", "⚖️ Weight Friendly"],
+    reviews: [
+      { name: "Palak M.", stars: 5, text: "Eat this 3 times a week. Lost 4kg in a month while actually enjoying food." },
+      { name: "Ravi K.", stars: 4, text: "Excellent salad. Feta quality is impressive. Very fresh." }
+    ]
+  },
+  {
+    id: 8, name: "Mushroom Egg White Omelette", price: 249, calories: 220, category: "mains",
+    tags: ["highprotein","lowcarb","glutenfree","weightloss"],
+    badge: "Low Calorie", rating: 4.5,
+    img: "https://images.unsplash.com/photo-1510693206972-df098062cb71?w=600&q=80",
+    desc: "Fluffy egg white omelette filled with sautéed mushrooms, baby spinach, sun-dried tomatoes, and herbs.",
+    longDesc: "This is clean eating at its most satisfying. Six egg whites whipped to silky ribbons, folded around a filling of earthy sautéed shiitake and cremini mushrooms, wilted baby spinach, concentrated sun-dried tomatoes, and fresh thyme. Finished with a sprinkle of nutritional yeast for a cheese-like depth — zero dairy, all flavour. Perfect for post-workout recovery when you want maximum protein at minimal calories.",
+    taste: ["Light", "Savory", "Earthy", "Herby", "Airy"],
+    ingredients: ["Egg Whites", "Shiitake Mushrooms", "Cremini Mushrooms", "Baby Spinach", "Sun-Dried Tomatoes", "Fresh Thyme", "Nutritional Yeast", "Olive Oil", "Black Pepper", "Garlic"],
+    occasions: ["Breakfast", "Post-Workout", "Calorie Deficit", "High Protein Morning", "Muscle Recovery"],
+    nutrition: { Protein: "28g", Carbs: "8g", Fats: "4g", Fiber: "3g", Iron: "3.1mg", Potassium: "540mg", Vitamin_D: "120IU", Selenium: "28mcg", Riboflavin: "0.8mg" },
+    dietary: ["🥚 Egg-Based", "🌾 Gluten-Free", "💪 High Protein", "🔥 Low Calorie"],
+    reviews: [
+      { name: "Aditya V.", stars: 5, text: "28g protein at 220 calories is insane. This is my go-to every morning." },
+      { name: "Shruti P.", stars: 4, text: "Light, tasty, and filling. Exactly what healthy breakfast should be." }
+    ]
+  },
+];
+
+const beverages = [
+  { id: 101, name: "Green Detox Juice", price: 149, calories: 80, category: "beverages", img: "https://images.unsplash.com/photo-1610970881699-44a5587cabec?w=400&q=80", desc: "Spinach, cucumber, celery, apple, lemon, ginger — pure green goodness.", badge: "Detox", tags: ["vegan","glutenfree"], nutrition: {Vitamin_C:"45mg", Iron:"2.1mg", Fiber:"3g"}, dietary:["🌱 Vegan","🔋 Energy Boost"], taste:["Fresh","Bright","Slightly Sweet"], ingredients:["Spinach","Cucumber","Celery","Apple","Lemon","Ginger"], occasions:["Detox","Morning Cleanse"], reviews:[], longDesc:"A cold-pressed green juice bursting with chlorophyll and micronutrients." },
+  { id: 102, name: "Turmeric Golden Latte", price: 179, calories: 120, category: "beverages", img: "https://images.unsplash.com/photo-1614777986387-015c2a89c853?w=400&q=80", desc: "Oat milk, turmeric, ginger, cinnamon, black pepper, and a touch of honey.", badge: "Anti-Inflammatory", tags: ["vegan","glutenfree"], nutrition: {Curcumin:"150mg", Calcium:"180mg", Vitamin_D:"80IU"}, dietary:["🌱 Vegan","🔥 Anti-Inflammatory"], taste:["Warming","Spiced","Creamy"], ingredients:["Oat Milk","Turmeric","Ginger","Cinnamon","Black Pepper","Honey"], occasions:["Evening","Immunity","Relaxation"], reviews:[], longDesc:"Our golden latte with therapeutic turmeric and warming spices." },
+  { id: 103, name: "Mango Chia Lassi", price: 159, calories: 190, category: "beverages", img: "https://images.unsplash.com/photo-1553530666-ba11a7da3888?w=400&q=80", desc: "Alphonso mango, probiotic yogurt, chia seeds, cardamom, and a pinch of saffron.", badge: "Probiotic", tags: ["glutenfree"], nutrition: {Protein:"8g", Calcium:"240mg", Probiotics:"2B CFU"}, dietary:["🦠 Probiotic","🥭 Vitamin A Rich"], taste:["Sweet","Fruity","Creamy","Tropical"], ingredients:["Alphonso Mango","Probiotic Yogurt","Chia Seeds","Cardamom","Saffron","Honey"], occasions:["Lunch Pairing","Summer Drink","Post-Meal"], reviews:[], longDesc:"A traditional lassi elevated with gut-friendly probiotics and Alphonso mango." },
+  { id: 104, name: "Cold Brew Green Tea", price: 129, calories: 15, category: "beverages", img: "https://images.unsplash.com/photo-1556679343-c7306c1976bc?w=400&q=80", desc: "Slow cold-brewed Japanese green tea, lightly sweetened with honey and mint.", badge: "Zero Fat", tags: ["vegan","glutenfree"], nutrition: {Antioxidants:"High", Catechins:"250mg", Caffeine:"45mg"}, dietary:["🌱 Vegan","💚 Antioxidant Rich","⚡ Low Calorie"], taste:["Clean","Refreshing","Slightly Sweet","Grassy"], ingredients:["Japanese Green Tea","Cold Water","Honey","Fresh Mint","Lemon"], occasions:["Afternoon Pick-Me-Up","Study Session","Low-Cal Refreshment"], reviews:[], longDesc:"16-hour cold brewed Japanese Sencha, smooth with no bitterness." }
+];
+
+const desserts = [
+  { id: 201, name: "Dark Choc Avocado Mousse", price: 199, calories: 230, category: "desserts", img: "https://images.unsplash.com/photo-1511689660979-10d2b1afd49d?w=400&q=80", desc: "Silky mousse made from ripe avocado and 85% dark chocolate — no dairy, no refined sugar.", badge: "Guilt-Free", tags: ["vegan","glutenfree"], nutrition: {Protein:"5g", Fats:"18g", Fiber:"6g", Magnesium:"68mg"}, dietary:["🌱 Vegan","🍫 Antioxidant Rich","🌾 Gluten-Free"], taste:["Rich","Deeply Chocolaty","Silky","Slightly Bitter"], ingredients:["Ripe Avocado","85% Dark Chocolate","Coconut Sugar","Vanilla","Sea Salt","Cacao Powder"], occasions:["Post-Dinner Treat","Date Night","Chocolate Craving","Keto-Friendly Dessert"], reviews:[], longDesc:"A dessert that tastes sinful but isn't. Ripe avocados create the creamiest base for dark chocolate." },
+  { id: 202, name: "Berry Chia Pudding", price: 179, calories: 185, category: "desserts", img: "https://images.unsplash.com/photo-1551024601-bec78aea704b?w=400&q=80", desc: "Overnight chia pudding with almond milk, topped with fresh raspberries, blueberries, and mint.", badge: "High Fiber", tags: ["vegan","glutenfree"], nutrition: {Protein:"7g", Fiber:"12g", Omega3:"1.8g", Calcium:"220mg"}, dietary:["🌱 Vegan","🌾 Gluten-Free","🫐 Antioxidant Rich","💪 High Fiber"], taste:["Creamy","Berry Sweet","Slightly Tart","Light"], ingredients:["Chia Seeds","Almond Milk","Coconut Sugar","Vanilla","Raspberries","Blueberries","Fresh Mint"], occasions:["Breakfast Dessert","Light Snack","Digestive Health","Post-Workout"], reviews:[], longDesc:"Chia pudding soaked overnight in vanilla almond milk, topped with fresh mixed berries." },
+  { id: 203, name: "Baked Oat Energy Bites", price: 149, calories: 160, category: "desserts", img: "https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=400&q=80", desc: "Rolled oats, almond butter, dark chocolate chips, dates, and flaxseeds — no bake, no refined sugar.", badge: "Energy Boost", tags: ["vegan","glutenfree"], nutrition: {Protein:"6g", Carbs:"22g", Fiber:"4g", Iron:"2.4mg"}, dietary:["🌱 Vegan","🌾 Gluten-Free","⚡ Energy Dense","🌰 Nut-Rich"], taste:["Nutty","Sweet","Chewy","Satisfying","Chocolaty"], ingredients:["Rolled Oats","Almond Butter","Medjool Dates","Dark Choc Chips","Flaxseeds","Vanilla","Sea Salt"], occasions:["Pre-Workout","Afternoon Snack","Kids Friendly","Trail Snack"], reviews:[], longDesc:"Three no-bake energy bites made with whole food ingredients. Naturally sweetened with dates." }
+];
+
+const allFoods = [...foods, ...beverages, ...desserts];
+let cart = [];
+let currentModal = null;
+
+// ===== RENDER FOOD CARD =====
+function renderCard(food, container) {
+  const el = document.createElement('div');
+  el.className = 'food-card';
+  el.setAttribute('data-tags', food.tags.join(','));
+  const macroColors = { Protein: '#d4edda', Carbs: '#fff3cd', Fats: '#f8d7da' };
+  const mainMacros = food.nutrition ? Object.entries(food.nutrition).slice(0,3) : [];
+  el.innerHTML = `
+    <div class="food-card-img" onclick="openModal(${food.id})">
+      <img src="${food.img}" alt="${food.name}" loading="lazy">
+      <div class="food-card-badge">${food.badge || 'Fresh'}</div>
+      <div class="food-card-cal">${food.calories} kcal</div>
+    </div>
+    <div class="food-card-body">
+      <div class="food-card-name" onclick="openModal(${food.id})" style="cursor:pointer;">${food.name}</div>
+      <div class="food-card-desc">${food.desc}</div>
+      <div class="food-card-tags">
+        ${food.tags.map(t => `<span class="food-tag">${t.replace('highprotein','💪 Protein').replace('lowcarb','🥗 Low Carb').replace('vegan','🌱 Vegan').replace('glutenfree','🌾 GF').replace('weightloss','⚖️ WL')}</span>`).join('')}
+      </div>
+      ${mainMacros.length ? `<div class="food-macros-mini">${mainMacros.map(([k,v])=>`<span class="macro-pill" style="background:${macroColors[k]||'#e8f5e9'};color:#333;">${k}: ${v}</span>`).join('')}</div>` : ''}
+      <div class="food-card-footer">
+        <div class="food-price">₹${food.price} <span>per serving</span></div>
+        <button class="add-btn" onclick="addToCart(${food.id})">+ Add</button>
+      </div>
+    </div>`;
+  document.getElementById(container).appendChild(el);
+}
+
+function renderAll() {
+  const homeGrid = document.getElementById('homeGrid');
+  homeGrid.innerHTML = '';
+  foods.forEach(f => renderCard(f, 'homeGrid'));
+
+  ['menuBowls','menuMains','menuBeverages','menuDesserts'].forEach(id => {
+    if (document.getElementById(id)) document.getElementById(id).innerHTML = '';
+  });
+  [...foods.filter(f=>f.category==='bowls'), ...beverages.filter(f=>f.category==='bowls')].forEach(f => renderCard(f, 'menuBowls'));
+  foods.filter(f=>f.category==='mains').forEach(f => renderCard(f, 'menuMains'));
+  beverages.forEach(f => renderCard(f, 'menuBeverages'));
+  desserts.forEach(f => renderCard(f, 'menuDesserts'));
+}
+
+// ===== FILTER =====
+function filterFood(tag, btn) {
+  document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const cards = document.querySelectorAll('#homeGrid .food-card');
+  cards.forEach(c => {
+    const tags = c.getAttribute('data-tags') || '';
+    c.style.display = (tag === 'all' || tags.includes(tag)) ? '' : 'none';
+  });
+}
+
+// ===== MODAL =====
+function openModal(id) {
+  const food = allFoods.find(f => f.id === id);
+  if (!food) return;
+  currentModal = food;
+  document.getElementById('modalImg').src = food.img;
+  document.getElementById('modalTitle').textContent = food.name;
+  document.getElementById('modalDesc').textContent = food.longDesc || food.desc;
+  document.getElementById('modalPrice').textContent = `₹${food.price}`;
+  document.getElementById('modalTaste').innerHTML = (food.taste||[]).map(t=>`<span class="taste-tag">${t}</span>`).join('');
+  document.getElementById('modalIngredients').innerHTML = (food.ingredients||[]).map(i=>`<span class="ingredient-chip">${i}</span>`).join('');
+  document.getElementById('modalOccasions').innerHTML = (food.occasions||[]).map(o=>`<span class="occasion-chip">${o}</span>`).join('');
+  document.getElementById('modalNutrition').innerHTML = Object.entries(food.nutrition||{}).map(([k,v])=>`<div class="nutrition-item"><div class="nutrition-val">${v}</div><div class="nutrition-name">${k.replace(/_/g,' ')}</div></div>`).join('');
+  document.getElementById('modalDietary').innerHTML = (food.dietary||[]).map(d=>`<span style="background:var(--cream);padding:4px 10px;border-radius:8px;font-size:12px;font-weight:600;">${d}</span>`).join('');
+  document.getElementById('modalReviews').innerHTML = (food.reviews||[]).map(r=>`<div class="review-card"><div class="review-header"><span class="reviewer-name">${r.name}</span><span class="review-stars">${'★'.repeat(r.stars)}</span></div><div class="review-text">${r.text}</div></div>`).join('') || '<div style="color:#aaa;font-size:14px;">No reviews yet. Be the first!</div>';
+  document.getElementById('foodModal').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeModal(e) {
+  if (!e || e.target.id === 'foodModal' || e.currentTarget.className === 'modal-close') {
+    document.getElementById('foodModal').classList.remove('open');
+    document.body.style.overflow = '';
+  }
+}
+
+function addFromModal() {
+  if (currentModal) { addToCart(currentModal.id); closeModal(); }
+}
+
+// ===== CART =====
+function addToCart(id) {
+  const food = allFoods.find(f => f.id === id);
+  if (!food) return;
+  const existing = cart.find(c => c.id === id);
+  if (existing) { existing.qty++; }
+  else { cart.push({...food, qty: 1}); }
+  updateCartBadge();
+  showToast(`✅ ${food.name} added to cart!`);
+}
+
+function updateCartBadge() {
+  const total = cart.reduce((s, i) => s + i.qty, 0);
+  document.getElementById('cartBadge').textContent = total;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+function renderCart() {
+  const container = document.getElementById('cartItemsContainer');
+  if (cart.length === 0) {
+    container.innerHTML = `<div class="cart-empty"><div class="cart-empty-icon">🥗</div><div class="cart-empty-text">Your cart is empty</div><p style="font-size:14px;color:#ccc;margin-bottom:24px;">Add some nourishing meals to get started</p><button class="btn-primary" onclick="showPage('menu')">Browse Menu</button></div>`;
+  } else {
+    container.innerHTML = cart.map(item => `
+      <div class="cart-item">
+        <div class="cart-item-img"><img src="${item.img}" alt="${item.name}"></div>
+        <div class="cart-item-info">
+          <div class="cart-item-name">${item.name}</div>
+          <div class="cart-item-desc">${item.calories} kcal</div>
+          <div class="cart-item-macros">
+            ${Object.entries(item.nutrition||{}).slice(0,3).map(([k,v])=>`<span class="cart-macro" style="background:var(--cream);">${k}: ${v}</span>`).join('')}
+          </div>
+        </div>
+        <div class="cart-item-actions">
+          <button class="cart-remove" onclick="removeFromCart(${item.id})">🗑</button>
+          <div class="qty-ctrl">
+            <button class="qty-btn" onclick="changeQty(${item.id}, -1)">−</button>
+            <span class="qty-num">${item.qty}</span>
+            <button class="qty-btn" onclick="changeQty(${item.id}, 1)">+</button>
+          </div>
+          <div class="cart-item-price">₹${item.price * item.qty}</div>
+        </div>
+      </div>`).join('');
+  }
+  updateSummary();
+  renderRecommendations();
+}
+
+function changeQty(id, delta) {
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  item.qty += delta;
+  if (item.qty <= 0) cart = cart.filter(c => c.id !== id);
+  updateCartBadge();
+  renderCart();
+}
+
+function removeFromCart(id) {
+  cart = cart.filter(c => c.id !== id);
+  updateCartBadge();
+  renderCart();
+}
+
+function updateSummary() {
+  const subtotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+  const gst = Math.round(subtotal * 0.05);
+  const total = subtotal + gst;
+  ['summarySubtotal','coSubtotal'].forEach(id => { if(document.getElementById(id)) document.getElementById(id).textContent = `₹${subtotal}`; });
+  ['summaryGst','coGst'].forEach(id => { if(document.getElementById(id)) document.getElementById(id).textContent = `₹${gst}`; });
+  ['summaryTotal','coTotal'].forEach(id => { if(document.getElementById(id)) document.getElementById(id).textContent = `₹${total}`; });
+}
+
+function applyPromo() {
+  const code = document.getElementById('promoInput').value.trim().toUpperCase();
+  if (code === 'NOURISH10') showToast('🎉 10% discount applied!');
+  else showToast('❌ Invalid promo code');
+}
+
+function renderRecommendations() {
+  const recs = [...beverages, ...desserts].slice(0, 4);
+  const container = document.getElementById('recItems');
+  if (!container) return;
+  container.innerHTML = recs.map(r => `
+    <div class="rec-item">
+      <div class="rec-item-img"><img src="${r.img}" alt="${r.name}"></div>
+      <div class="rec-item-info">
+        <div class="rec-item-name">${r.name}</div>
+        <div class="rec-item-price">₹${r.price} · ${r.calories} kcal</div>
+      </div>
+      <button class="rec-add-btn" onclick="addToCart(${r.id})">+ Add</button>
+    </div>`).join('');
+}
+
+function renderCheckoutItems() {
+  const container = document.getElementById('checkoutItems');
+  if (!container) return;
+  container.innerHTML = cart.map(item => `
+    <div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:8px;">
+      <span>${item.name} ×${item.qty}</span>
+      <span style="font-weight:600;">₹${item.price * item.qty}</span>
+    </div>`).join('') || '<div style="color:#aaa;font-size:14px;">No items</div>';
+  updateSummary();
+}
+
+// ===== PAYMENT OPTS =====
+function selectOpt(el) {
+  el.closest('.payment-options').querySelectorAll('.payment-opt').forEach(e => e.classList.remove('selected'));
+  el.classList.add('selected');
+}
+function selectPayment(el) { selectOpt(el); }
+
+// ===== ORDER =====
+function placeOrder() {
+  if (cart.length === 0) { showToast('❌ Your cart is empty!'); return; }
+  const subtotal = cart.reduce((s, i) => s + (i.price * i.qty), 0);
+  const total = subtotal + Math.round(subtotal * 0.05);
+  document.getElementById('confirmOrderId').textContent = `Order #NB-${Math.floor(100000 + Math.random() * 900000)}`;
+  document.getElementById('confirmTime').textContent = '28–35 min';
+  document.getElementById('confirmTotal').textContent = `₹${total}`;
+  cart = [];
+  updateCartBadge();
+  showPage('confirmation');
+}
+
+function goHome() {
+  showPage('home');
+}
+
+// ===== NUTRITION CALC =====
+function calculateNutrition() {
+  const age = parseFloat(document.getElementById('nutAge').value) || 25;
+  const gender = document.getElementById('nutGender').value;
+  const height = parseFloat(document.getElementById('nutHeight').value) || 170;
+  const weight = parseFloat(document.getElementById('nutWeight').value) || 70;
+  const activity = parseFloat(document.getElementById('nutActivity').value) || 1.55;
+  const goal = document.getElementById('nutGoal').value;
+
+  let bmr = gender === 'male'
+    ? (10 * weight) + (6.25 * height) - (5 * age) + 5
+    : (10 * weight) + (6.25 * height) - (5 * age) - 161;
+
+  let tdee = Math.round(bmr * activity);
+  if (goal === 'loss') tdee -= 400;
+  if (goal === 'gain') tdee += 300;
+
+  const protein = Math.round(weight * 1.6);
+  const fats = Math.round((tdee * 0.28) / 9);
+  const carbs = Math.round((tdee - (protein * 4) - (fats * 9)) / 4);
+  const fiber = gender === 'male' ? 38 : 25;
+  const water = Math.round((weight * 35) / 1000 * 10) / 10;
+  const iron = gender === 'male' ? 8 : 18;
+  const calcium = age > 50 ? 1200 : 1000;
+  const magnesium = gender === 'male' ? (age > 30 ? 420 : 400) : (age > 30 ? 320 : 310);
+
+  const results = [
+    { val: `${tdee} kcal`, name: 'Daily Calories' },
+    { val: `${protein}g`, name: 'Protein' },
+    { val: `${carbs}g`, name: 'Carbohydrates' },
+    { val: `${fats}g`, name: 'Healthy Fats' },
+    { val: `${fiber}g`, name: 'Dietary Fiber' },
+    { val: `${water}L`, name: 'Water Intake' },
+    { val: `${iron}mg`, name: 'Iron' },
+    { val: `${calcium}mg`, name: 'Calcium' },
+    { val: `${magnesium}mg`, name: 'Magnesium' },
+  ];
+
+  const tips = {
+    loss: `You're aiming to lose weight. Focus on high-protein meals (like our Grilled Salmon or Chicken Wrap) to preserve muscle. Eat your ${tdee} calories spread across 3 meals. Stay hydrated!`,
+    gain: `You're building muscle. Prioritise protein at every meal — aim for ${protein}g daily. Our Power Bowl and Miso Tofu Bowl are excellent post-workout options.`,
+    maintain: `You're maintaining your weight. Balanced macros across varied whole-foods are your key. Explore our full menu to hit your ${tdee} calorie target deliciously.`
+  };
+
+  document.getElementById('resultsGrid').innerHTML = results.map(r => `<div class="result-item"><div class="result-val">${r.val}</div><div class="result-name">${r.name}</div></div>`).join('');
+  document.getElementById('nutritionTip').textContent = tips[goal];
+  const res = document.getElementById('nutritionResults');
+  res.classList.add('visible');
+}
+
+// ===== PAGE SYSTEM =====
+function showPage(pageId) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-links a').forEach(a => a.classList.remove('active'));
+  document.getElementById(`page-${pageId}`).classList.add('active');
+  const navEl = document.getElementById(`nav-${pageId}`);
+  if (navEl) navEl.classList.add('active');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (pageId === 'cart') renderCart();
+  if (pageId === 'checkout') renderCheckoutItems();
+}
+
+// ===== INIT =====
+renderAll();
+</script>
+</body>
+</html>
